@@ -1,0 +1,25 @@
+# Build directories
+build/
+cpp/build/
+out/
+
+# Generated reports & test artifacts
+reports/*.md
+reports/*.json
+reports/*.xml
+reports/*.txt
+!reports/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+compile_commands.json
+*.swp
+*.swo

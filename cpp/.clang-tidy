@@ -1,0 +1,10 @@
+# Enforces C++ Core Guidelines via `make cpp-check` and CI.
+# Exclusions: GSL-only owning-memory and GoogleTest macro/literal noise.
+Checks: >
+  -*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-owning-memory
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/cpp/include/.*'

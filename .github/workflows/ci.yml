@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    name: Tool Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run tool unit tests
+        run: make tools-test
+
+  cpp:
+    name: C++ Lint, Build & GoogleTest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure clang-tidy is installed
+        run: command -v clang-tidy || (sudo apt-get update && sudo apt-get install -y clang-tidy)
+      - name: Check C++ Core Guidelines (clang-tidy)
+        run: make cpp-check BUILD_TYPE=Release
+      - name: Build & run C++ tests
+        run: make cpp-test BUILD_TYPE=Release
+      - name: Upload C++ JUnit XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpp-test-results
+          path: reports/cpp-junit.xml
+          if-no-files-found: ignore
+
+  traceability:
+    name: Traceability & Coverage Report
+    needs: [tools, cpp]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download C++ test results
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: cpp-test-results
+          path: reports
+      - name: Generate traceability report & enforce strict gate
+        run: make report-strict REPORT_FLAGS=--github-summary
+      - name: Upload traceability report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traceability-report
+          path: |
+            reports/traceability.md
+            reports/traceability.json
